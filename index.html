@@ -121,14 +121,20 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;font-fa
 .mark.dot{width:var(--pd,17px);height:var(--pd,17px);background:rgba(30,90,40,.6);box-shadow:0 0 0 2px rgba(255,255,255,.4)}
 .mark.dot.cap{width:var(--pc,55px);height:var(--pc,55px);background:transparent;border:var(--pbd2,5px) solid rgba(190,45,35,.8);box-shadow:0 0 14px rgba(190,45,35,.5)}
 
-.overlay{position:absolute;top:0;left:0;width:100%;height:100%;z-index:9;background:rgba(18,13,7,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+/* 结果提示：不遮挡棋盘 —— 半透明、不模糊、卡片贴在棋盘底部、点击可穿透 */
+.overlay{position:absolute;top:0;left:0;width:100%;height:100%;z-index:9;background:rgba(18,13,7,.18);pointer-events:none;
   display:-webkit-box;display:-webkit-flex;display:flex;
-  -webkit-box-align:center;-webkit-align-items:center;align-items:center;
+  -webkit-box-align:end;-webkit-align-items:flex-end;align-items:flex-end;
   -webkit-box-pack:center;-webkit-justify-content:center;justify-content:center}
-.overlay-card{text-align:center;padding:24px 28px;border-radius:18px;background:linear-gradient(180deg,#3a2a14,#241809);border:1px solid rgba(232,176,75,.4);box-shadow:0 24px 60px rgba(0,0,0,.6);animation:pop .3s ease}
+.overlay-card{pointer-events:auto;margin-bottom:14px;max-width:calc(100% - 24px);text-align:center;padding:18px 22px;border-radius:18px;
+  background:linear-gradient(180deg,rgba(58,42,20,.96),rgba(36,24,9,.96));border:1px solid rgba(232,176,75,.45);
+  box-shadow:0 18px 44px rgba(0,0,0,.6);animation:pop .3s ease}
 @keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
-.ov-title{font-size:26px;font-weight:800;color:#f0c368;margin-bottom:6px}
-.ov-sub{font-size:13px;color:var(--muted);margin-bottom:18px}
+.ov-title{font-size:22px;font-weight:800;color:#f0c368;margin-bottom:4px}
+.ov-sub{font-size:13px;color:var(--muted)}
+.ov-acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.link-btn{margin-left:10px;padding:4px 10px;border-radius:99px;border:1px solid rgba(232,176,75,.5);background:rgba(232,176,75,.12);color:#f0c368;font-size:12px;cursor:pointer;white-space:nowrap}
+.link-btn:hover{background:rgba(232,176,75,.26)}
 
 /* ---------- side ---------- */
 .side{display:flex;flex-direction:column;gap:14px}
@@ -259,6 +265,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;font-fa
         <span class="tdot r" id="turnDot"></span>
         <span class="txt" id="turnText">红方走棋</span>
         <span class="sub" id="turnSub">点击棋子选择，再点绿点落子</span>
+        <button type="button" class="link-btn" id="btnShowResult" hidden>查看结果</button>
       </div>
 
       <div class="board" id="board">
@@ -345,7 +352,10 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;font-fa
           <div class="overlay-card">
             <div class="ov-title" id="ovTitle">红方胜</div>
             <div class="ov-sub" id="ovSub"></div>
-            <button class="btn primary" id="btnAgain" style="min-width:140px">再来一局</button>
+            <div class="ov-acts">
+              <button type="button" class="btn primary" id="btnAgain">再来一局</button>
+              <button type="button" class="btn" id="btnPeek">查看棋盘</button>
+            </div>
           </div>
         </div>
       </div>
@@ -956,6 +966,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;font-fa
   }
 
   function renderStatus(){
+    var over = game.status !== 'playing';
     turnDot.className = 'tdot ' + (game.turn === RED ? 'r' : 'b');
     if (game.status === 'playing'){
       if (game.thinking){
@@ -971,12 +982,19 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;font-fa
       turnSub.textContent = '';
     } else {
       turnText.textContent = (game.status === 'red' ? '红方' : '黑方') + '胜！';
-      turnSub.textContent = '';
+      turnSub.textContent = '可点击棋子复盘';
     }
+    // 结束后：隐藏"轮到你"提示，显示「查看结果」按钮
+    turnSub.hidden = over;
+    var rb = $('#btnShowResult');
+    if (rb) rb.hidden = !over;
   }
 
+  // 结果提示可以关掉；关掉后还能点棋子复盘
+  var resultDismissed = false;
+
   function renderOverlay(){
-    if (game.status === 'playing'){
+    if (game.status === 'playing' || resultDismissed){
       overlayEl.hidden = true;
       return;
     }
@@ -1059,12 +1077,27 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;font-fa
     return out;
   }
 
+  // 任意棋子（不分先后手）能走到哪儿 —— 复盘用
+  function anyMovesFrom(sq){
+    var p = game.board[sq];
+    if (!p) return [];
+    var all = [];
+    genMoves(game.board, sideOf(p), all);
+    var out = [];
+    for (var i = 0; i < all.length; i++){
+      if ((all[i] >> 7) === sq) out.push(all[i]);
+    }
+    return out;
+  }
+
   function onSquareClick(sq){
-    if (!isHumanTurn()) return;
+    if (game.thinking) return;
+    var over = game.status !== 'playing';
+    if (!over && !isHumanTurn()) return;
     var p = game.board[sq];
 
-    // 点在合法落点上 → 走棋
-    if (game.selected >= 0){
+    // 点在合法落点上 → 走棋（只有对局进行中才真的走）
+    if (!over && game.selected >= 0){
       for (var i = 0; i < game.legalFrom.length; i++){
         if ((game.legalFrom[i] & 127) === sq){
           doMove(game.selected, sq);
@@ -1073,12 +1106,13 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;font-fa
       }
     }
 
-    if (p && sideOf(p) === game.turn){
+    // 对局结束后：点任意棋子可查看它的走法（只显示、不会真的走）
+    if (p && (over || sideOf(p) === game.turn)){
       if (game.selected === sq){
         game.selected = -1; game.legalFrom = [];
       } else {
         game.selected = sq;
-        game.legalFrom = legalFromSquare(sq);
+        game.legalFrom = over ? anyMovesFrom(sq) : legalFromSquare(sq);
       }
       highlight(); renderMarks();
       return;
@@ -1199,6 +1233,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;font-fa
     game.status = 'playing';
     game.thinking = false;
     game.overText = '';
+    resultDismissed = false;
     renderAll();
     if (mode === 'ai' && humanSide !== RED){
       aiMove();
@@ -1223,6 +1258,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;font-fa
     game.legalFrom = [];
     game.status = 'playing';
     game.overText = '';
+    resultDismissed = false;
     renderAll();
     // 如果悔到了电脑该走棋的局面，让它继续走
     if (mode === 'ai' && game.turn !== humanSide) aiMove();
@@ -1245,6 +1281,27 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;font-fa
   $('#btnNew').addEventListener('click', newGame);
   $('#btnAgain').addEventListener('click', newGame);
   $('#btnUndo').addEventListener('click', undo);
+
+  // 收起结果提示 → 自由看棋盘、点棋子复盘
+  $('#btnPeek').addEventListener('click', function(){
+    resultDismissed = true;
+    overlayEl.hidden = true;
+    toast('可点棋子看它怎么走 🧐');
+  });
+
+  // 再看一次结果
+  $('#btnShowResult').addEventListener('click', function(){
+    resultDismissed = false;
+    game.selected = -1;
+    game.legalFrom = [];
+    highlight(); renderMarks();
+    renderOverlay();
+  });
+
+  // 结果卡片在棋盘里面，点它的按钮时别让点击冒泡到棋盘去选棋子
+  document.querySelector('.overlay-card').addEventListener('click', function(ev){
+    ev.stopPropagation();
+  });
 
   function bindSeg(id, cb){
     var box = $(id);
