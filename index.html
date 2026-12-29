@@ -86,16 +86,19 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;font-fa
   box-shadow:0 26px 60px rgba(0,0,0,.55),inset 0 0 90px rgba(140,90,30,.3);
   touch-action:manipulation;user-select:none;-webkit-user-select:none;
 }
-.board-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
-.marks{position:absolute;inset:0;pointer-events:none;z-index:2}
-.pieces{position:absolute;inset:0;z-index:3}
+.board-svg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.marks{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.pieces{position:absolute;top:0;left:0;width:100%;height:100%;z-index:3}
 
 .piece{
   position:absolute;transform:translate(-50%,-50%);
-  width:calc(var(--bw,600px) * .0955);height:calc(var(--bw,600px) * .0955);
-  border-radius:50%;display:grid;place-items:center;cursor:pointer;
+  width:var(--pw,57px);height:var(--pw,57px);
+  border-radius:50%;cursor:pointer;
+  display:-webkit-box;display:-webkit-flex;display:flex;
+  -webkit-box-align:center;-webkit-align-items:center;align-items:center;
+  -webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;
   font-family:"KaiTi","STKaiti","Kaiti SC","Songti SC","Noto Serif SC",serif;
-  font-size:calc(var(--bw,600px) * .057);font-weight:700;line-height:1;
+  font-size:var(--pf,34px);font-weight:700;line-height:1;
   background:
     radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 52%, rgba(120,80,30,.16) 53%, rgba(120,80,30,.16) 59%, rgba(0,0,0,0) 60%),
     radial-gradient(circle at 34% 28%, #fffdf4, #f5e8ca 60%, #e0caa0);
@@ -103,22 +106,25 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;font-fa
   transition:left .2s cubic-bezier(.3,1.15,.5,1),top .2s cubic-bezier(.3,1.15,.5,1),transform .18s,box-shadow .18s,opacity .2s;
   will-change:left,top;
 }
-.piece.red{color:#c0392b;border:calc(var(--bw,600px)*.0065) solid rgba(192,57,43,.6)}
-.piece.black{color:#1c2733;border:calc(var(--bw,600px)*.0065) solid rgba(28,39,51,.6)}
-.piece.selected{transform:translate(-50%,-50%) scale(1.08);box-shadow:0 0 0 calc(var(--bw,600px)*.012) rgba(255,206,72,.9),0 8px 20px rgba(0,0,0,.45)}
+.piece.red{color:#c0392b;border:var(--pbd,4px) solid rgba(192,57,43,.6)}
+.piece.black{color:#1c2733;border:var(--pbd,4px) solid rgba(28,39,51,.6)}
+.piece.selected{transform:translate(-50%,-50%) scale(1.08);box-shadow:0 0 0 var(--pg,7px) rgba(255,206,72,.9),0 8px 20px rgba(0,0,0,.45)}
 .piece.in-check{animation:checkPulse .85s ease-in-out infinite}
 @keyframes checkPulse{
   0%,100%{box-shadow:0 0 0 0 rgba(220,50,40,.85),0 4px 10px rgba(60,35,10,.42)}
-  50%{box-shadow:0 0 0 calc(var(--bw,600px)*.022) rgba(220,50,40,0),0 4px 10px rgba(60,35,10,.42)}
+  50%{box-shadow:0 0 0 var(--pchk,13px) rgba(220,50,40,0),0 4px 10px rgba(60,35,10,.42)}
 }
 .piece.captured{opacity:0;transform:translate(-50%,-50%) scale(.55);pointer-events:none}
 
 .mark{position:absolute;transform:translate(-50%,-50%);pointer-events:none;border-radius:50%}
-.mark.last{width:calc(var(--bw,600px)*.1);height:calc(var(--bw,600px)*.1);background:rgba(255,196,60,.3);box-shadow:0 0 0 2px rgba(255,180,50,.55)}
-.mark.dot{width:calc(var(--bw,600px)*.028);height:calc(var(--bw,600px)*.028);background:rgba(30,90,40,.6);box-shadow:0 0 0 2px rgba(255,255,255,.4)}
-.mark.dot.cap{width:calc(var(--bw,600px)*.092);height:calc(var(--bw,600px)*.092);background:transparent;border:calc(var(--bw,600px)*.008) solid rgba(190,45,35,.8);box-shadow:0 0 14px rgba(190,45,35,.5)}
+.mark.last{width:var(--pl,60px);height:var(--pl,60px);background:rgba(255,196,60,.3);box-shadow:0 0 0 2px rgba(255,180,50,.55)}
+.mark.dot{width:var(--pd,17px);height:var(--pd,17px);background:rgba(30,90,40,.6);box-shadow:0 0 0 2px rgba(255,255,255,.4)}
+.mark.dot.cap{width:var(--pc,55px);height:var(--pc,55px);background:transparent;border:var(--pbd2,5px) solid rgba(190,45,35,.8);box-shadow:0 0 14px rgba(190,45,35,.5)}
 
-.overlay{position:absolute;inset:0;z-index:9;display:grid;place-items:center;background:rgba(18,13,7,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.overlay{position:absolute;top:0;left:0;width:100%;height:100%;z-index:9;background:rgba(18,13,7,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  display:-webkit-box;display:-webkit-flex;display:flex;
+  -webkit-box-align:center;-webkit-align-items:center;align-items:center;
+  -webkit-box-pack:center;-webkit-justify-content:center;justify-content:center}
 .overlay-card{text-align:center;padding:24px 28px;border-radius:18px;background:linear-gradient(180deg,#3a2a14,#241809);border:1px solid rgba(232,176,75,.4);box-shadow:0 24px 60px rgba(0,0,0,.6);animation:pop .3s ease}
 @keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
 .ov-title{font-size:26px;font-weight:800;color:#f0c368;margin-bottom:6px}
@@ -171,7 +177,10 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;font-fa
 }
 
 /* ---------- 开局模式选择 ---------- */
-.start{display:grid;place-items:center;min-height:calc(100vh - 70px);padding:16px 0}
+.start{min-height:calc(100vh - 70px);padding:16px 0;
+  display:-webkit-box;display:-webkit-flex;display:flex;
+  -webkit-box-align:center;-webkit-align-items:center;align-items:center;
+  -webkit-box-pack:center;-webkit-justify-content:center;justify-content:center}
 @supports (height:100dvh){
   .start{min-height:calc(100dvh - 70px)}
 }
@@ -846,7 +855,18 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;font-fa
   /* ---------- 尺寸 ---------- */
   function updateBoardSize(){
     var w = boardEl.clientWidth;
-    if (w > 0) boardEl.style.setProperty('--bw', w + 'px');
+    if (!w) return;
+    var st = boardEl.style;
+    st.setProperty('--bw', w + 'px');
+    st.setProperty('--pw', (w * 0.0955).toFixed(2) + 'px');   // 棋子直径
+    st.setProperty('--pf', (w * 0.057).toFixed(2) + 'px');    // 棋子字号
+    st.setProperty('--pbd', (w * 0.0065).toFixed(2) + 'px');  // 棋子描边
+    st.setProperty('--pg', (w * 0.012).toFixed(2) + 'px');    // 选中光圈
+    st.setProperty('--pchk', (w * 0.022).toFixed(2) + 'px');  // 将军脉冲
+    st.setProperty('--pl', (w * 0.1).toFixed(2) + 'px');      // 最后一步高亮
+    st.setProperty('--pd', (w * 0.028).toFixed(2) + 'px');    // 可走点
+    st.setProperty('--pc', (w * 0.092).toFixed(2) + 'px');    // 可吃点圈
+    st.setProperty('--pbd2', (w * 0.008).toFixed(2) + 'px');  // 可吃点圈描边
   }
   if (window.ResizeObserver){
     new ResizeObserver(updateBoardSize).observe(boardEl);
@@ -1253,6 +1273,9 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;font-fa
     gameArea.hidden = false;
     updateBoardSize();
     newGame();
+    // 有些手机浏览器首帧布局还没算好，稍后再量一次保证棋子尺寸正确
+    setTimeout(updateBoardSize, 60);
+    setTimeout(updateBoardSize, 260);
   }
 
   startScreen.addEventListener('click', function(ev){

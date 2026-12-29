@@ -32,10 +32,13 @@ xiangqi/
 
 1. GitHub → New repository → 起名（如 `xiangqi`）→ Public → Create
 2. 把 `xiangqi` 文件夹里的**所有文件**（含 `android/`、`.github/`）上传 → Commit
-3. 仓库顶部 **Actions** → 左侧 **Build Xiangqi APK** → **Run workflow**
+3. 仓库顶部 **Actions** → 左侧 **打包中国象棋 APK** → **Run workflow**
    - 若 Actions 页面提示 “Get started with GitHub Actions”，说明 `.github` 没传上去，点 **set up a workflow yourself**，把 `.github/workflows/android.yml` 的内容粘进去提交即可
-4. 等 2～4 分钟变绿 ✅ → 运行记录底部 **Artifacts** → 下载 `xiangqi-apk`（zip）
-5. 解压得 `app-debug.apk` → 传手机 → 安装（首次需允许「安装未知来源应用」）
+4. 等 2～4 分钟变绿 ✅ → 运行记录底部 **Artifacts** → 下载 **中国象棋**（zip）
+5. 解压得 **`中国象棋.apk`** → 传手机 → 安装（首次需允许「安装未知来源应用」），装好桌面上就叫 **中国象棋**
+
+> 名字相关的几处都是中文：应用名 `中国象棋`（`res/values/strings.xml` 的 `app_name`）、
+> APK 文件名 `中国象棋.apk`、Artifact 名 `中国象棋`、Actions 工作流名 `打包中国象棋 APK`。
 
 > 也可以本地用 Android Studio：File → Open 选 `android` 文件夹 → Build → Build APK(s)，
 > 产物在 `android/app/build/outputs/apk/debug/app-debug.apk`。
