@@ -1,0 +1,39 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.xiangqi.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.xiangqi.app"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// 打包前自动把上一层目录的 index.html 复制进 assets，
+// 网页版和 APK 共用同一份代码，改完不用手动同步。
+tasks.register('copyWebAssets', Copy) {
+    from "${rootProject.projectDir}/../index.html"
+    into "${projectDir}/src/main/assets"
+}
+
+tasks.named('preBuild') {
+    dependsOn 'copyWebAssets'
+}
