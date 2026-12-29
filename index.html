@@ -473,6 +473,19 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;font-fa
           q = bd[ny * 9 + nx];
           if (!q || sideOf(q) !== side) out.push((i << 7) | (ny * 9 + nx));
         }
+        // 飞将：同一列上中间没有棋子时，可以直接"飞"过去吃掉对方的将/帅
+        var fdir = side === RED ? -1 : 1;
+        var fy = y + fdir;
+        while (fy >= 0 && fy < 10){
+          var fq = bd[fy * 9 + x];
+          if (fq){
+            if (sideOf(fq) !== side && typeOf(fq) === K){
+              out.push((i << 7) | (fy * 9 + x));
+            }
+            break;
+          }
+          fy += fdir;
+        }
       } else if (t === A){
         for (k = 0; k < 4; k++){
           nx = x + ADIR[k][0]; ny = y + ADIR[k][1];
@@ -620,17 +633,10 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;font-fa
     return false;
   }
 
+  // 宽松规则：任何棋子任何时候都可以走（不会因为「送将」而被禁止），
+  // 只有将/帅被吃掉（死将）才算输。
   function genLegalMoves(bd, side, out){
-    var pseudo = [];
-    genMoves(bd, side, pseudo);
-    out.length = 0;
-    for (var i = 0; i < pseudo.length; i++){
-      var m = pseudo[i], from = m >> 7, to = m & 127;
-      var cap = bd[to];
-      bd[to] = bd[from]; bd[from] = 0;
-      if (!kingInCheck(bd, side)) out.push(m);
-      bd[from] = bd[to]; bd[to] = cap;
-    }
+    genMoves(bd, side, out);
   }
 
   /* =========================================================
@@ -1120,12 +1126,24 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;font-fa
     snd(cap ? 'capture' : 'move');
 
     // 判断局面
+    var mover = 1 - game.turn;   // 刚走棋的一方
+
+    // 死将：将/帅被吃掉 → 直接结束（宽松规则下的唯一"将死"判定）
+    if (cap && typeOf(cap) === K){
+      game.status = mover === RED ? 'red' : 'black';
+      game.overText = '将帅被吃！';
+      highlight(); renderMarks(); renderMoves(); renderStatus(); renderOverlay();
+      var humanWonK = (mode !== 'ai') || (game.status === (humanSide === RED ? 'red' : 'black'));
+      snd(humanWonK ? 'win' : 'lose');
+      return;
+    }
+
     var inCheck = kingInCheck(game.board, game.turn);
     var replies = [];
     genLegalMoves(game.board, game.turn, replies);
 
     if (!replies.length){
-      // 象棋里「将死」和「困毙」都算输，赢家是走棋的一方
+      // 一颗棋子都走不了 = 困毙，判负
       game.status = game.turn === RED ? 'black' : 'red';
       game.overText = inCheck ? '将死！' : '困毙，无棋可走';
       highlight(); renderMarks(); renderMoves(); renderStatus(); renderOverlay();
@@ -1134,6 +1152,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;font-fa
       return;
     }
     if (inCheck){
+      // 只是提醒，不限制走子
       snd('check');
       toast('将军！');
     }
